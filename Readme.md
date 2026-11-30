@@ -38,7 +38,6 @@ $run = 'reports/generated/week1-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 | `Tested emails.txt` | ملاحظة محلية مختصرة عن العينات اللي اتجرّبت. |
 | [Week_1_Phishing_Analysis_Guide.md](Week_1_Phishing_Analysis_Guide.md) | شرح عملي بالعربي لتشغيل محلّل الإيميل، وقراءة التقارير وتفسير التوثيق والـ IOCs والدرجة. |
 | [Week_2_Detection_Triage_Guide.md](Week_2_Detection_Triage_Guide.md) | شرح عملي بالعربي لتجهيز الـ Agent والـ Manager وعمل Replay ومراجعة التنبيه وكتابة الـ Triage. |
-| [DEPI_Week_3_Chat.md](DEPI_Week_3_Chat.md) | شرح عملي بالعربي لخطة الأسبوع الثالث والفرق بين خطوات التمرين والإجراءات المطلوبة في حالة فعلية. |
 | [Week_4_Incident_Response_Guide.md](Week_4_Incident_Response_Guide.md) | شرح عملي بالعربي لتجميع الأدلة ومراجعتها وكتابة التقارير وتجهيز عرض الحالة. |
 
 ## كود تحليل الإيميل — `email_analyzer/`
@@ -113,7 +112,6 @@ $run = 'reports/generated/week1-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 | الملف | محتواه |
 | --- | --- |
 | [Week_3_Incident_Response_Plan.md](reports/week_3/Week_3_Incident_Response_Plan.md) | خطة حفظ الأدلة والاحتواء والتنظيف والاسترجاع وتقييم أثر الحالة، مع نتائج تمرين الصندوق المحلي. |
-| [DEPI_Week_3_Chat.md](week3-export-b8dd8d4f302f4ab385d56e6cb2f987fe/DEPI_Week_3_Chat.md) | نسخة محلية مصدّرة من دليل الأسبوع الثالث الموجود كمان في جذر المشروع. |
 
 ### الأسبوع الرابع
 
