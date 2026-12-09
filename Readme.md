@@ -23,6 +23,8 @@ $run = 'reports/generated/week1-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 
 من غير تحديد ملف إدخال، `main.py` بيحلّل عينات EML الأربع المدمجة. من غير `--output-dir`، بيطبع التقارير في التيرمنال. لتحليل إيميل جديد، حط مساره بعد `main.py` وحدد مجلد خرج جديد لكل تشغيل باسم مختلف. `--macro-file` بيحلّل ملف VBA محلي بتحدده مع رسالة واحدة. `--simulated` بيميّز المدخل التدريبي.
 
+لتشغيل واجهة سطح المكتب بعد تثبيت المكتبات، نفّذ `& .\venv\Scripts\python.exe email_analyzer_ui.py`.
+
 التحليل بيقرأ نتائج SPF وDKIM وDMARC اللي اتسجّلت في الرسالة. درجة الخطورة وترشيحات MITRE ATT&CK بتساعد في الفرز. لو محتاج تتأكد من تنفيذ مرفق أو تأثير على جهاز، اربط التقرير بأدلة مستقلة من سجلات الجهاز. استخدم [إعدادات Wazuh](wazuh/README.md) لو هتكمّل للأسبوع الثاني.
 
 ## ملفات الجذر
@@ -31,14 +33,13 @@ $run = 'reports/generated/week1-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 | --- | --- |
 | `Readme.md` | دليل تشغيل المشروع وفهرس الملفات اللي بتقرأه دلوقتي. |
 | [main.py](main.py) | نقطة تشغيل المحلّل. بتقبل EML أو TXT وتصدر تقرير JSON مستقل لكل مدخل. |
+| [email_analyzer_ui.py](email_analyzer_ui.py) | واجهة سطح المكتب لتحليل الإيميل وعرض التقرير وإرسال حدث إلى Wazuh. |
 | [requirements.txt](requirements.txt) | إصدارات مكتبات Python المطلوبة، ومنها pytest للاختبارات وoletools لفحص VBA. |
 | [pytest.ini](pytest.ini) | بيحدد مجلد الاختبارات وبيضيف جذر المشروع لمسار الاستيراد. |
 | [.gitignore](.gitignore) | بيستبعد البيئة الافتراضية والـ cache والعينات الخاصة وملفات الخرج من Git، مع استثناء ملفات EML التدريبية الأربعة. |
 | [.gitattributes](.gitattributes) | بيمنع تحويل نهايات السطور في ملفات EML التدريبية عشان بصمات SHA-256 تفضل قابلة للمقارنة. |
 | `Tested emails.txt` | ملاحظة محلية مختصرة عن العينات اللي اتجرّبت. |
-| [Week_1_Phishing_Analysis_Guide.md](Week_1_Phishing_Analysis_Guide.md) | شرح عملي بالعربي لتشغيل محلّل الإيميل، وقراءة التقارير وتفسير التوثيق والـ IOCs والدرجة. |
-| [Week_2_Detection_Triage_Guide.md](Week_2_Detection_Triage_Guide.md) | شرح عملي بالعربي لتجهيز الـ Agent والـ Manager وعمل Replay ومراجعة التنبيه وكتابة الـ Triage. |
-| [Week_4_Incident_Response_Guide.md](Week_4_Incident_Response_Guide.md) | شرح عملي بالعربي لتجميع الأدلة ومراجعتها وكتابة التقارير وتجهيز عرض الحالة. |
+| [DEPI_Word_Reports](DEPI_Word_Reports/) | تقارير المشروع بصيغة Word القابلة للتعديل. |
 
 ## كود تحليل الإيميل — `email_analyzer/`
 

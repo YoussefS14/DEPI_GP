@@ -50,6 +50,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", nargs="+", type=Path, help="Email analyzer JSON reports")
     parser.add_argument("--log-file", type=Path, default=DEFAULT_LOG, help="Wazuh-monitored JSONL log")
+    parser.add_argument("--print-events", action="store_true",
+                        help="Print the exact JSONL event lines after appending them")
     args = parser.parse_args()
     run_id = uuid4().hex
     if any(path.resolve() == args.log_file.resolve() for path in args.reports):
@@ -72,6 +74,9 @@ def main():
         parser.error(f"{args.log_file}: {error}")
     print(f"Appended {len(lines)} event(s) to {args.log_file}")
     print(f"Run ID: {run_id}")
+    if args.print_events:
+        for line in lines:
+            print(line)
 
 
 if __name__ == "__main__":

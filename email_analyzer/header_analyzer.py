@@ -1,4 +1,3 @@
-"""Header analysis: extracts facts and flags heuristic indicators with evidence."""
 import re
 from email.utils import parseaddr, parsedate_to_datetime
 
@@ -61,13 +60,11 @@ def analyze_headers(parsed):
     h = parsed.get("headers", {})
     findings = []
 
-    # 1. Missing headers (observed fact)
     for name in REQUIRED:
         if not h.get(name):
             findings.append(_finding("missing_header", "observed", "low",
                                      name + " header is missing", {"header": name}))
 
-    # 2. Sender identity checks
     from_name, from_addr = _address(h.get("From"))
     from_dom = _domain(h.get("From"))
     reply_dom = _domain(h.get(hdr("Reply", "To")))
@@ -100,7 +97,6 @@ def analyze_headers(parsed):
                 "Display name contains an address on a different domain",
                 {"display_name": from_name, "actual": from_addr}))
 
-    # 3. Received chain (top header is the most recent hop, so reverse it)
     hops = [parse_received(r) for r in reversed(parsed.get("received", []))]
     if not hops:
         findings.append(_finding("no_received", "observed", "low",
@@ -112,7 +108,6 @@ def analyze_headers(parsed):
             "received_time_order", "heuristic", "low",
             "Received timestamps are not in chronological order", {"timestamps": times}))
 
-    # 4. Date header
     date_raw = h.get("Date")
     if date_raw:
         try:

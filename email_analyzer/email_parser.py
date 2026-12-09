@@ -1,8 +1,3 @@
-"""Safe .eml parser (task W1_02, plus attachment metadata for W1_08).
-
-Reads message structure only. It never executes, opens or renders any content.
-The return value is a plain dict so the other analyzer modules stay decoupled.
-"""
 import hashlib
 import json
 import sys
@@ -11,13 +6,10 @@ from email.parser import BytesParser
 
 H = chr(45)
 
-
 def hdr(*parts):
     """Build a header name such as Reply, To by joining the parts with a hyphen."""
     return H.join(parts)
 
-
-# Header names the other modules rely on. Missing ones are stored as None.
 WANTED_HEADERS = [
     "From", "To", "Cc", "Subject", "Date",
     hdr("Reply", "To"),
@@ -28,7 +20,6 @@ WANTED_HEADERS = [
     hdr("Received", "SPF"),
 ]
 
-# Real file signatures (magic bytes). Used to compare against the claimed type.
 SIGNATURES = [
     (b"MZ", "windows_executable"),
     (b"%PDF", "pdf"),
@@ -95,10 +86,9 @@ def parse_eml(path):
         result["parse_errors"].append("cannot parse message: " + str(exc))
         return result
 
-    # Structural problems reported by the email library (useful evidence).
     result["defects"] = [type(d).__name__ for d in msg.defects]
 
-    # Headers: keep the raw text exactly as received, None when absent.
+
     for name in WANTED_HEADERS:
         try:
             value = msg.get(name)
@@ -107,13 +97,11 @@ def parse_eml(path):
             result["parse_errors"].append(name + ": " + str(exc))
         result["headers"][name] = str(value) if value is not None else None
 
-    # Received chain, newest hop first, exactly as stored in the message.
     try:
         result["received"] = [str(v) for v in msg.get_all("Received", [])]
     except Exception as exc:
         result["parse_errors"].append("Received: " + str(exc))
 
-    # Walk the MIME tree.
     try:
         for part in msg.walk():
             result["content_types"].append(part.get_content_type())

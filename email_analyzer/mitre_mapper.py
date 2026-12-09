@@ -1,25 +1,6 @@
-"""MITRE ATT&CK mapping (task W1_12).
-
-Maps only what the evidence supports. Static email analysis can show phishing
-delivery, but it cannot show user execution, so execution techniques stay
-unmapped until real endpoint evidence (Sysmon or Wazuh events from Week 2)
-is supplied through execution_observed.
-
-Every mapped entry carries: technique ID and name, tactic, status
-(observed, simulated or discussed), confidence, evidence, source artifact
-and a short rationale. Anything not mapped is listed with the reason, so
-the final report can show what was considered and why it was left out.
-
-Verify technique IDs and names against https://attack.mitre.org/ before
-the final report, because ATT&CK is updated regularly.
-"""
-
 H = chr(45)
-
 SUSPECT = ("suspicious", "malicious")
 PROVENANCE = ("observed", "simulated", "discussed")
-
-# Extension to expected file signature label (see email_parser.SIGNATURES).
 EXPECTED_TYPE = {
     ".pdf": "pdf",
     ".exe": "windows_executable",
@@ -59,7 +40,6 @@ def _skip(tid, reason, area=None):
 
 
 def _confidence(count):
-    """low for 1 evidence item, medium for 2 or 3, high for 4 or more."""
     if count >= 4:
         return "high"
     if count >= 2:
@@ -82,16 +62,6 @@ def _why_not(has_item, label, verdict):
 def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None,
                verdict="inconclusive", provenance="simulated",
                execution_observed=False):
-    """Return {"mapped": [...], "not_mapped": [...]} for one analyzed sample.
-
-    parsed: dict from email_parser.parse_eml
-    headers_result: dict from header_analyzer.analyze_headers (optional)
-    url_findings: list of dicts with url, suspicious (bool), reasons (list)
-    macro_result: dict with has_macros (bool) from the macro analyzer
-    verdict: benign, suspicious, malicious or inconclusive
-    provenance: observed, simulated or discussed (is this a real sample or a test)
-    execution_observed: True only when endpoint evidence shows the user ran it
-    """
     if provenance not in PROVENANCE:
         raise ValueError("provenance must be one of " + ", ".join(PROVENANCE))
 
@@ -106,7 +76,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
     not_mapped = []
     sub_mapped = False
 
-    # T1566.001 Spearphishing Attachment
     if suspect and attachments:
         evidence = []
         mismatch = False
@@ -136,7 +105,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
         not_mapped.append(_skip(
             "T1566.001", _why_not(bool(attachments), "attachment", verdict)))
 
-    # T1566.002 Spearphishing Link
     if suspect and bad_urls:
         evidence = []
         strong = False
@@ -156,7 +124,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
         not_mapped.append(_skip(
             "T1566.002", _why_not(bool(bad_urls), "suspicious link", verdict)))
 
-    # T1566 parent, only when no sub technique fits better
     if suspect and not sub_mapped:
         evidence = [
             f.get("id", "") + ": " + f.get("detail", "")
@@ -179,7 +146,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
     else:
         not_mapped.append(_skip("T1566", "verdict is " + verdict))
 
-    # T1204.002 User Execution: Malicious File
     if execution_observed:
         mapped.append(_entry(
             "T1204.002", "User Execution: Malicious File", "Execution",
@@ -196,7 +162,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
                        "not an observed behavior")
         not_mapped.append(_skip("T1204.002", reason))
 
-    # Defense Evasion
     not_mapped.append(_skip(
         None, "no specific evasion behavior observed", area="Defense Evasion"))
 
@@ -206,7 +171,6 @@ def map_attack(parsed, headers_result=None, url_findings=None, macro_result=None
         "mapped": mapped,
         "not_mapped": not_mapped,
     }
-
 
 def to_markdown(result):
     """Render the mapping as a markdown table plus a list of what was not mapped."""
